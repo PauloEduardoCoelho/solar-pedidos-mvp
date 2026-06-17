@@ -1,0 +1,83 @@
+### Listar produtos
+GET http://localhost:8080/api/produtos
+
+### Criar produto
+POST http://localhost:8080/api/produtos
+Content-Type: application/json
+
+{
+  "nome": "String Box CC",
+  "codigo": "STRING-BOX-CC",
+  "categoria": "Proteção",
+  "descricao": "String box para proteção CC",
+  "valorUnitario": 349.90,
+  "unidadeMedida": "un",
+  "fontePreco": "Valor de teste do MVP",
+  "fornecedorIds": [1, 2],
+  "fornecedorExclusivoId": null,
+  "fornecedorPreferencialId": 1
+}
+
+### Editar produto
+PUT http://localhost:8080/api/produtos/5
+Content-Type: application/json
+
+{
+  "nome": "String Box CC 2 entradas",
+  "codigo": "STRING-BOX-CC",
+  "categoria": "Proteção",
+  "descricao": "String box para proteção CC",
+  "valorUnitario": 379.90,
+  "unidadeMedida": "un",
+  "fontePreco": "Valor de teste do MVP",
+  "fornecedorIds": [3],
+  "fornecedorExclusivoId": 3,
+  "fornecedorPreferencialId": 3
+}
+
+### Excluir/inativar produto
+DELETE http://localhost:8080/api/produtos/5
+
+### Listar fornecedores
+GET http://localhost:8080/api/fornecedores
+
+### Criar fornecedor
+POST http://localhost:8080/api/fornecedores
+Content-Type: application/json
+
+{
+  "nome": "Fornecedor Teste",
+  "cnpj": "44444444000144",
+  "email": "teste@fornecedor.com.br",
+  "telefone": "(81) 99519-5163",
+  "whatsapp": "5581995195163",
+  "contato": "Thiago"
+}
+
+### Editar fornecedor
+PUT http://localhost:8080/api/fornecedores/4
+Content-Type: application/json
+
+{
+  "nome": "Fornecedor Teste Editado",
+  "cnpj": "44444444000144",
+  "email": "teste@fornecedor.com.br",
+  "telefone": "(81) 99519-5163",
+  "whatsapp": "5581995195163",
+  "contato": "Thiago"
+}
+
+### Excluir/inativar fornecedor
+DELETE http://localhost:8080/api/fornecedores/4
+
+### Criar pedido válido
+POST http://localhost:8080/api/pedidos
+Content-Type: application/json
+
+{
+  "fornecedorId": 1,
+  "itens": [
+    { "produtoId": 1, "quantidade": 3 },
+    { "produtoId": 4, "quantidade": 6 }
+  ]
+}

@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solar Pedidos | MVP</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">☀</div>
+        <div>
+          <strong>Solar Pedidos</strong>
+          <span>MVP Fotovoltaico</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Navegação principal">
+        <a class="nav-item active" href="#pedido">Novo pedido</a>
+        <a class="nav-item" href="#historico">Histórico</a>
+        <a class="nav-item" href="#cadastros">Cadastros</a>
+        <a class="nav-item" href="#regras">Regras</a>
+      </nav>
+
+      <div class="sidebar-note">
+        <span class="note-dot"></span>
+        Validação ativa contra pedidos para fornecedores incorretos.
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Sistema de compras</p>
+          <h1>Pedidos inteligentes para fornecedores solares</h1>
+          <p class="subtitle">Monte pedidos, valide restrições e gere a mensagem de WhatsApp automaticamente com valores registrados.</p>
+        </div>
+        <button id="refreshButton" class="ghost-button" type="button">Atualizar dados</button>
+      </header>
+
+      <section class="metrics-grid" aria-label="Indicadores">
+        <article class="metric-card">
+          <span>Produtos</span>
+          <strong id="metricProdutos">0</strong>
+          <small>itens ativos</small>
+        </article>
+        <article class="metric-card">
+          <span>Fornecedores</span>
+          <strong id="metricFornecedores">0</strong>
+          <small>contatos ativos</small>
+        </article>
+        <article class="metric-card highlight">
+          <span>Histórico</span>
+          <strong id="metricPedidos">0</strong>
+          <small>pedidos confirmados</small>
+        </article>
+      </section>
+
+      <section class="main-grid" id="pedido">
+        <article class="panel form-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Novo pedido</p>
+              <h2>Dados do fornecedor e itens</h2>
+            </div>
+            <span class="status-pill">MVP</span>
+          </div>
+
+          <div id="alertArea" class="alert hidden" role="alert"></div>
+
+          <form id="pedidoForm" class="pedido-form">
+            <label class="field">
+              <span>Fornecedor</span>
+              <select id="fornecedorSelect" required>
+                <option value="">Selecione um fornecedor</option>
+              </select>
+            </label>
+
+            <div class="section-title">
+              <div>
+                <h3>Itens do pedido</h3>
+                <p>Ao selecionar um produto, o sistema mostra fornecedores permitidos, valor unitário e subtotal.</p>
+              </div>
+              <button id="addItemButton" class="secondary-button" type="button">+ Adicionar item</button>
+            </div>
+
+            <div id="itemsContainer" class="items-container"></div>
+
+            <div class="form-actions">
+              <button class="primary-button" type="submit">Gerar pedido e WhatsApp</button>
+              <button id="clearFormButton" class="ghost-button" type="button">Limpar</button>
+            </div>
+          </form>
+        </article>
+
+        <aside class="panel preview-panel" aria-live="polite">
+          <div class="panel-header compact">
+            <div>
+              <p class="eyebrow">Prévia</p>
+              <h2>Mensagem gerada</h2>
+            </div>
+          </div>
+
+          <div id="emptyPreview" class="empty-state">
+            <div class="empty-icon">✦</div>
+            <h3>Nenhum pedido gerado ainda</h3>
+            <p>Depois de criar um pedido válido, a mensagem e o link do WhatsApp aparecerão aqui.</p>
+          </div>
+
+          <div id="messagePreview" class="message-preview hidden">
+            <div class="message-meta">
+              <span id="previewPedido"></span>
+              <span id="previewStatus" class="status-pill neutral"></span>
+            </div>
+            <textarea id="previewText" readonly></textarea>
+            <div class="preview-actions">
+              <button id="openWhatsappButton" class="primary-button" type="button">Abrir WhatsApp</button>
+              <button id="confirmSentButton" class="secondary-button" type="button">Confirmar envio manual</button>
+            </div>
+            <a id="previewLink" href="#" target="_blank" rel="noreferrer">Ver link gerado</a>
+          </div>
+        </aside>
+      </section>
+
+      <section class="panel history-panel" id="historico">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Histórico</p>
+            <h2>Pedidos confirmados</h2>
+            <p class="panel-description">O pedido aparece aqui depois que você clica em “Confirmar envio manual”.</p>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Pedido</th>
+                <th>Fornecedor</th>
+                <th>Itens</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr>
+                <td colspan="6" class="muted-cell">Nenhum pedido confirmado.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="cadastros">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Cadastros</p>
+            <h2>Produtos e fornecedores</h2>
+            <p class="panel-description">CRUD completo para testar cadastro, edição e exclusão lógica sem perder histórico.</p>
+          </div>
+        </div>
+
+        <div class="crud-grid">
+          <article class="crud-card">
+            <div class="crud-header">
+              <div>
+                <h3>Produtos</h3>
+                <p>Cadastre valores unitários e defina quais fornecedores podem entregar cada produto.</p>
+              </div>
+            </div>
+
+            <form id="produtoForm" class="crud-form">
+              <input type="hidden" id="produtoId" />
+              <label class="field"><span>Nome</span><input id="produtoNome" required placeholder="Ex.: String Box CC" /></label>
+              <label class="field"><span>Código</span><input id="produtoCodigo" required placeholder="Ex.: STRING-BOX-CC" /></label>
+              <label class="field"><span>Categoria</span><input id="produtoCategoria" placeholder="Ex.: Proteção" /></label>
+              <label class="field"><span>Unidade</span><input id="produtoUnidade" placeholder="un, metro, par" /></label>
+              <label class="field"><span>Valor unitário</span><input id="produtoValor" type="number" min="0" step="0.01" required placeholder="0,00" /></label>
+              <label class="field full"><span>Descrição</span><input id="produtoDescricao" placeholder="Descrição curta do produto" /></label>
+              <label class="field full"><span>Fonte/observação de preço</span><input id="produtoFonte" placeholder="Ex.: fornecedor, pesquisa web, planilha interna" /></label>
+
+              <label class="field full">
+                <span>Fornecedores que entregam este produto</span>
+                <div id="produtoFornecedores" class="supplier-selector" role="group" aria-label="Fornecedores que entregam este produto"></div>
+                <small class="field-hint">Marque um ou mais fornecedores. Para remover uma regra, basta desmarcar o fornecedor e salvar.</small>
+              </label>
+
+              <label class="field full">
+                <span>Fornecedor exclusivo, se houver</span>
+                <select id="produtoFornecedorExclusivo">
+                  <option value="">Nenhum fornecedor exclusivo</option>
+                </select>
+                <small class="field-hint">Se escolher um fornecedor exclusivo, apenas ele ficará permitido para este produto.</small>
+              </label>
+
+              <label class="field full">
+                <span>Fornecedor preferencial, se houver</span>
+                <select id="produtoFornecedorPreferencial">
+                  <option value="">Primeiro fornecedor selecionado</option>
+                </select>
+                <small class="field-hint">Usado apenas para organização visual da regra. Não bloqueia os demais fornecedores permitidos.</small>
+              </label>
+
+              <div id="produtoRulesSummary" class="rules-summary full">Nenhum fornecedor selecionado para este produto.</div>
+
+              <div class="form-actions full">
+                <button class="primary-button" type="submit">Salvar produto</button>
+                <button id="cancelProdutoEdit" class="ghost-button" type="button">Limpar</button>
+              </div>
+            </form>
+
+            <div class="table-wrapper compact-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Produto</th>
+                    <th>Valor</th>
+                    <th>Fornecedores</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="produtosBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="crud-card">
+            <div class="crud-header">
+              <div>
+                <h3>Fornecedores</h3>
+                <p>Todos os fornecedores de teste já usam o WhatsApp do Thiago.</p>
+              </div>
+            </div>
+
+            <form id="fornecedorForm" class="crud-form">
+              <input type="hidden" id="fornecedorId" />
+              <label class="field"><span>Nome</span><input id="fornecedorNome" required placeholder="Ex.: Solar Atacado RJ" /></label>
+              <label class="field"><span>Contato</span><input id="fornecedorContato" placeholder="Ex.: Thiago" /></label>
+              <label class="field"><span>WhatsApp</span><input id="fornecedorWhatsapp" required placeholder="5581995195163" /></label>
+              <label class="field"><span>Telefone</span><input id="fornecedorTelefone" placeholder="(81) 99519-5163" /></label>
+              <label class="field"><span>E-mail</span><input id="fornecedorEmail" type="email" placeholder="email@empresa.com" /></label>
+              <label class="field"><span>CNPJ</span><input id="fornecedorCnpj" placeholder="Somente números" /></label>
+              <div class="form-actions full">
+                <button class="primary-button" type="submit">Salvar fornecedor</button>
+                <button id="cancelFornecedorEdit" class="ghost-button" type="button">Limpar</button>
+              </div>
+            </form>
+
+            <div class="table-wrapper compact-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fornecedor</th>
+                    <th>WhatsApp</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="fornecedoresBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel rules-panel" id="regras">
+        <div class="panel-header compact">
+          <div>
+            <p class="eyebrow">Regras</p>
+            <h2>Como a validação funciona</h2>
+          </div>
+        </div>
+        <div class="rules-grid">
+          <div class="rule-card">
+            <strong>Fornecedor exclusivo</strong>
+            <p>Se um produto tem fornecedor exclusivo, o sistema bloqueia qualquer tentativa de compra fora dele.</p>
+          </div>
+          <div class="rule-card">
+            <strong>Fornecedor permitido</strong>
+            <p>Produtos com múltiplos fornecedores exibem apenas opções válidas e impedem combinações incorretas. Agora essas regras são definidas diretamente no cadastro do produto.</p>
+          </div>
+          <div class="rule-card">
+            <strong>WhatsApp auditável</strong>
+            <p>A mensagem é gerada com base no pedido, salva no banco e só entra no histórico após confirmação manual.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
